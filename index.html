@@ -1,26 +1,728 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Virtual Room with A-Frame</title>
-  <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Modern Luxury Bedroom VR</title>
+
+<script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+#controls {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    z-index: 999;
+    background: rgba(30, 27, 24, 0.9);
+    color: white;
+    padding: 15px;
+    border-radius: 12px;
+    width: 190px;
+}
+
+#controls h3 {
+    margin: 0 0 12px;
+    color: #dfc49b;
+}
+
+button, input {
+    width: 100%;
+    margin: 5px 0;
+    padding: 8px;
+    border: none;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+button {
+    background: #b49a75;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #8c7455;
+}
+
+label {
+    font-size: 12px;
+}
+
+#help {
+    font-size: 11px;
+    line-height: 1.6;
+    color: #ddd;
+}
+</style>
 </head>
+
 <body>
-  <a-scene background="color: #D9E8F0">
-    <a-box position="0 -0.05 -2" width="5" height="0.1" depth="4" color="#D8C2A8"></a-box>
-    <a-box position="0 1.5 -4" width="5" height="3" depth="0.1" color="#E7DFD2"></a-box>
-    <a-box position="-2.5 1.5 -2" width="0.1" height="3" depth="4" color="#C5D0C9"></a-box>
-    <a-box position="2.5 1.5 -2" width="0.1" height="3" depth="4" color="#C5D0C9"></a-box>
-    <a-entity id="chair" position="0 0 -2">
-      <a-box position="0 0.5 0" width="1" height="0.1" depth="1" color="#D94B45"></a-box>
-      <a-box position="0 1 -0.45" width="1" height="1" depth="0.1" color="#D94B45"></a-box>
-      <a-box position="-0.4 0.25 -0.4" width="0.1" height="0.5" depth="0.1" color="#C93F39"></a-box>
-      <a-box position="0.4 0.25 -0.4" width="0.1" height="0.5" depth="0.1" color="#C93F39"></a-box>
-      <a-box position="-0.4 0.25 0.4" width="0.1" height="0.5" depth="0.1" color="#C93F39"></a-box>
-      <a-box position="0.4 0.25 0.4" width="0.1" height="0.5" depth="0.1" color="#C93F39"></a-box>
-    </a-entity>
-    <a-camera position="0 1.6 0" look-controls wasd-controls="acceleration: 18"></a-camera>
-  </a-scene>
+
+<div id="controls">
+
+<h3>Luxury Bedroom VR</h3>
+
+<button onclick="toggleLights()">Lighting ON / OFF</button>
+<button onclick="changeLighting()">Change Lighting</button>
+<button onclick="toggleFullscreen()">Fullscreen</button>
+<button onclick="enterVR()">Enter VR</button>
+<button onclick="resetView()">Reset View</button>
+
+<label>Movement Speed</label>
+<input type="range" id="speed" min="2" max="15" value="7">
+
+<label>Lighting Intensity</label>
+<input type="range" id="intensity" min="0" max="2" step="0.1" value="1">
+
+<hr>
+
+<div id="help">
+<b>Desktop Controls</b><br>
+W / S : Forward / Backward<br>
+A / D : Left / Right<br>
+Arrow Keys : Move<br>
+Mouse : Look Around<br>
++ / - : Zoom In / Out<br>
+R : Reset View<br>
+L : Toggle Lights
+</div>
+
+</div>
+
+<a-scene
+    background="color: #282522"
+    renderer="colorManagement: true; physicallyCorrectLights: true"
+    shadow="type: pcfsoft">
+
+<a-assets>
+
+<a-mixin id="wood"
+    material="color: #75523A; roughness: 0.65; metalness: 0.05">
+</a-mixin>
+
+<a-mixin id="stone"
+    material="color: #C8B9A4; roughness: 0.8">
+</a-mixin>
+
+<a-mixin id="fabric"
+    material="color: #E5DED2; roughness: 1">
+</a-mixin>
+
+<a-mixin id="darkMetal"
+    material="color: #292724; metalness: 0.8; roughness: 0.3">
+</a-mixin>
+
+</a-assets>
+
+<!-- LIGHTING -->
+
+<a-entity light="type: ambient; color: #FFF1DC; intensity: 0.65">
+</a-entity>
+
+<a-entity id="mainLights">
+
+<a-entity
+    light="type: directional; color: #FFF0D8; intensity: 1.2; castShadow: true"
+    position="-3 5 2">
+</a-entity>
+
+<a-entity
+    light="type: point; color: #FFCA91; intensity: 1.3; distance: 8"
+    position="0 2.8 -2">
+</a-entity>
+
+<a-entity
+    light="type: point; color: #FFE0B5; intensity: 0.9; distance: 5"
+    position="-1.7 2 -3.3">
+</a-entity>
+
+<a-entity
+    light="type: point; color: #FFE0B5; intensity: 0.9; distance: 5"
+    position="1.7 2 -3.3">
+</a-entity>
+
+</a-entity>
+
+<!-- FLOOR -->
+
+<a-box
+    position="0 -0.05 -2"
+    width="5"
+    height="0.1"
+    depth="4"
+    material="color: #C9B59C; roughness: 0.55">
+</a-box>
+
+<a-box position="0 0.012 -2"
+    width="4.95" height="0.015" depth="3.95"
+    material="color: #927052; roughness: 0.55">
+</a-box>
+
+<a-box position="0 0.025 -2.2"
+    width="2.5" height="0.015" depth="2"
+    material="color: #D9D0C3; roughness: 0.9">
+</a-box>
+
+<!-- ORIGINAL WALLS -->
+
+<a-box
+    position="0 1.5 -4"
+    width="5"
+    height="3"
+    depth="0.1"
+    material="color: #E8E0D4; roughness: 0.85">
+</a-box>
+
+<a-box
+    position="-2.5 1.5 -2"
+    width="0.1"
+    height="3"
+    depth="4"
+    material="color: #C9B9A6">
+</a-box>
+
+<a-box
+    position="2.5 1.5 -2"
+    width="0.1"
+    height="3"
+    depth="4"
+    material="color: #C9B9A6">
+</a-box>
+
+<!-- FEATURE WALL BEHIND BED -->
+
+<a-box position="0 1.65 -3.91"
+    width="3.8" height="2.45" depth="0.08"
+    material="color: #A9957E">
+</a-box>
+
+<a-box position="0 1.65 -3.84"
+    width="1.8" height="2.2" depth="0.04"
+    material="color: #C9B99F; roughness: 0.85">
+</a-box>
+
+<!-- WOODEN SLATS -->
+
+<a-entity id="woodSlats">
+
+<a-box position="-1.7 1.6 -3.82"
+    width="0.07" height="2.2" depth="0.07"
+    mixin="wood"></a-box>
+
+<a-box position="-1.5 1.6 -3.82"
+    width="0.07" height="2.2" depth="0.07"
+    mixin="wood"></a-box>
+
+<a-box position="1.5 1.6 -3.82"
+    width="0.07" height="2.2" depth="0.07"
+    mixin="wood"></a-box>
+
+<a-box position="1.7 1.6 -3.82"
+    width="0.07" height="2.2" depth="0.07"
+    mixin="wood"></a-box>
+
+</a-entity>
+
+<!-- WALL GEOMETRY -->
+
+<a-box position="-1.2 2.5 -3.78"
+    width="0.65" height="0.035" depth="0.04"
+    rotation="0 0 35"
+    material="color: #D4C3AA"></a-box>
+
+<a-box position="1.2 0.85 -3.78"
+    width="0.65" height="0.035" depth="0.04"
+    rotation="0 0 35"
+    material="color: #D4C3AA"></a-box>
+
+<!-- CEILING -->
+
+<a-box position="0 3.02 -2"
+    width="5" height="0.08" depth="4"
+    material="color: #E8E1D6">
+</a-box>
+
+<a-box position="0 2.94 -2"
+    width="4.5" height="0.04" depth="3.5"
+    material="color: #8A7157">
+</a-box>
+
+<a-box position="0 2.96 -2"
+    width="4.35" height="0.025" depth="3.35"
+    material="color: #E8DFD1">
+</a-box>
+
+<a-entity light="type: point; color: #FFBD7C; intensity: 1.1; distance: 7"
+    position="0 2.8 -2">
+</a-entity>
+
+<!-- BED BASE - EXTENDED TOWARDS CAMERA -->
+
+<a-box position="0 0.3 -2.725"
+    width="2.1" height="0.4" depth="2.3"
+    material="color: #74513B">
+</a-box>
+
+<!-- BED MATTRESS - EXTENDED TOWARDS CAMERA -->
+
+<a-box position="0 0.55 -2.725"
+    width="2.05" height="0.22" depth="2.25"
+    material="color: #F1E9DD; roughness: 1">
+</a-box>
+
+<!-- BED HEADBOARD -->
+
+<a-box position="0 1.05 -3.82"
+    width="2.3" height="1" depth="0.15"
+    material="color: #B6A28C">
+</a-box>
+
+<a-box position="0 1.5 -3.72"
+    width="2.3" height="0.06" depth="0.06"
+    material="color: #B49A75">
+</a-box>
+
+<!-- BEDDING -->
+
+<a-box position="0 0.7 -2.65"
+    width="1.95" height="0.13" depth="1.85"
+    material="color: #EAE3D9">
+</a-box>
+
+<a-box position="0 0.78 -1.65"
+    width="1.95" height="0.08" depth="0.35"
+    material="color: #C9B69F">
+</a-box>
+
+<!-- PILLOWS -->
+
+<a-box position="-0.52 0.85 -3.55"
+    width="0.7" height="0.18" depth="0.4"
+    rotation="-10 0 0"
+    material="color: #F5F0E8">
+</a-box>
+
+<a-box position="0.52 0.85 -3.55"
+    width="0.7" height="0.18" depth="0.4"
+    rotation="-10 0 0"
+    material="color: #F5F0E8">
+</a-box>
+
+<a-box position="0 0.83 -3.2"
+    width="0.8" height="0.12" depth="0.25"
+    material="color: #B49A75">
+</a-box>
+
+<!-- BEDSIDE TABLES -->
+
+<a-box position="-1.45 0.55 -3.1"
+    width="0.55" height="0.65" depth="0.5"
+    mixin="wood">
+</a-box>
+
+<a-box position="1.45 0.55 -3.1"
+    width="0.55" height="0.65" depth="0.5"
+    mixin="wood">
+</a-box>
+
+<!-- GOLD HANDLES -->
+
+<a-sphere position="-1.45 0.58 -2.83"
+    radius="0.035"
+    material="color: #C7A36B; metalness: 0.8">
+</a-sphere>
+
+<a-sphere position="1.45 0.58 -2.83"
+    radius="0.035"
+    material="color: #C7A36B; metalness: 0.8">
+</a-sphere>
+
+<!-- BEDSIDE PENDANT LIGHTS -->
+
+<a-cylinder position="-1.45 2.1 -3.1"
+    radius="0.012" height="0.65"
+    material="color: #292724">
+</a-cylinder>
+
+<a-cylinder position="1.45 2.1 -3.1"
+    radius="0.012" height="0.65"
+    material="color: #292724">
+</a-cylinder>
+
+<a-sphere position="-1.45 1.75 -3.1"
+    radius="0.13"
+    material="color: #E8D0A9; emissive: #DDAA6D; emissiveIntensity: 0.4">
+</a-sphere>
+
+<a-sphere position="1.45 1.75 -3.1"
+    radius="0.13"
+    material="color: #E8D0A9; emissive: #DDAA6D; emissiveIntensity: 0.4">
+</a-sphere>
+
+<!-- BUILT-IN WARDROBE ON RIGHT WALL -->
+
+<a-entity id="builtInWardrobe">
+
+<a-box
+    position="2.405 1.48 -1.65"
+    width="0.08"
+    height="2.92"
+    depth="2.05"
+    material="color: #75533C">
+</a-box>
+
+<a-box
+    position="2.345 1.48 -2.30"
+    width="0.045"
+    height="2.78"
+    depth="0.62"
+    material="color: #D2C5B3; roughness: 0.65">
+</a-box>
+
+<a-box
+    position="2.345 1.48 -1.65"
+    width="0.045"
+    height="2.78"
+    depth="0.62"
+    material="color: #C9B9A6; roughness: 0.65">
+</a-box>
+
+<a-box
+    position="2.345 1.48 -1.00"
+    width="0.045"
+    height="2.78"
+    depth="0.62"
+    material="color: #D2C5B3; roughness: 0.65">
+</a-box>
+
+<a-box
+    position="2.315 1.48 -1.98"
+    width="0.018"
+    height="2.7"
+    depth="0.018"
+    material="color: #B99A69; metalness: 0.8">
+</a-box>
+
+<a-box
+    position="2.315 1.48 -1.33"
+    width="0.018"
+    height="2.7"
+    depth="0.018"
+    material="color: #B99A69; metalness: 0.8">
+</a-box>
+
+<a-box
+    position="2.36 2.95 -1.65"
+    width="0.22"
+    height="0.07"
+    depth="2.08"
+    material="color: #B49A75">
+</a-box>
+
+<a-box
+    position="2.36 0.07 -1.65"
+    width="0.22"
+    height="0.07"
+    depth="2.08"
+    material="color: #B49A75">
+</a-box>
+
+<a-entity
+    light="type: point; color: #FFE0B5; intensity: 0.5; distance: 3"
+    position="2.15 2.65 -1.65">
+</a-entity>
+
+</a-entity>
+
+<!-- MIRROR / DRESSING AREA -->
+
+<a-box position="-2.42 1.5 -1.2"
+    width="0.025" height="1.9" depth="1.1"
+    material="color: #AFC0C0; metalness: 0.8; roughness: 0.12">
+</a-box>
+
+<a-box position="-2.39 1.5 -1.2"
+    width="0.04" height="2" depth="1.2"
+    material="color: #B89B70; metalness: 0.8">
+</a-box>
+
+<!-- CURTAINS -->
+
+<a-box position="-2.4 1.5 -3.5"
+    width="0.12" height="2.8" depth="0.8"
+    material="color: #C6B7A5">
+</a-box>
+
+<a-box position="2.4 1.5 -3.5"
+    width="0.12" height="2.8" depth="0.8"
+    material="color: #C6B7A5">
+</a-box>
+
+<!-- DECORATIVE ACCESSORIES -->
+
+<a-cylinder position="-1.45 0.95 -3.1"
+    radius="0.09" height="0.2"
+    material="color: #D4C3AA">
+</a-cylinder>
+
+<a-sphere position="-1.45 1.08 -3.1"
+    radius="0.08"
+    material="color: #75816C">
+</a-sphere>
+
+<a-cylinder position="1.45 0.95 -3.1"
+    radius="0.07" height="0.18"
+    material="color: #C7A36B">
+</a-cylinder>
+
+<!-- WALL DECORATION -->
+
+<a-box position="0 2.3 -3.72"
+    width="0.8" height="0.45" depth="0.03"
+    material="color: #8B7964">
+</a-box>
+
+<a-box position="0 2.3 -3.69"
+    width="0.7" height="0.35" depth="0.02"
+    material="color: #D8C9B5">
+</a-box>
+
+<!-- CAMERA -->
+
+<a-camera id="camera"
+    position="0 1.6 0"
+    look-controls="pointerLockEnabled: false"
+    wasd-controls="enabled: false">
+
+<a-cursor
+    color="#D8BD91"
+    fuse="false"
+    raycaster="objects: .interactive">
+</a-cursor>
+
+</a-camera>
+
+</a-scene>
+
+<script>
+
+// LIGHT CONTROL
+
+let lightsOn = true;
+
+function toggleLights() {
+
+    const lights = document.querySelectorAll('#mainLights a-entity');
+
+    lightsOn = !lightsOn;
+
+    lights.forEach(light => {
+        light.setAttribute('light', 'intensity',
+            lightsOn ? 1.2 : 0);
+    });
+}
+
+// LIGHTING MODES
+
+let lightingMode = 0;
+
+const lightingColors = [
+    '#FFCA91',
+    '#FFF0D8',
+    '#D6B8A0'
+];
+
+function changeLighting() {
+
+    lightingMode = (lightingMode + 1) % lightingColors.length;
+
+    const lights = document.querySelectorAll('#mainLights a-entity');
+
+    lights.forEach(light => {
+        light.setAttribute(
+            'light',
+            'color',
+            lightingColors[lightingMode]
+        );
+    });
+}
+
+// INTENSITY CONTROL
+
+document.getElementById('intensity').addEventListener('input', function() {
+
+    const intensity = parseFloat(this.value);
+
+    document.querySelectorAll('#mainLights a-entity').forEach(light => {
+
+        light.setAttribute(
+            'light',
+            'intensity',
+            lightsOn ? intensity : 0
+        );
+
+    });
+
+});
+
+// MOVEMENT CONTROLS
+
+const camera = document.querySelector('#camera');
+
+let speed = 0.07;
+
+document.getElementById('speed').addEventListener('input', function() {
+    speed = parseFloat(this.value) / 100;
+});
+
+document.addEventListener('keydown', function(event) {
+
+    const rotation = camera.getAttribute('rotation');
+
+    const angle = THREE.MathUtils.degToRad(rotation.y);
+
+    const forward = new THREE.Vector3(
+        -Math.sin(angle),
+        0,
+        -Math.cos(angle)
+    );
+
+    const right = new THREE.Vector3(
+        Math.cos(angle),
+        0,
+        -Math.sin(angle)
+    );
+
+    switch(event.key.toLowerCase()) {
+
+        case 'w':
+        case 'arrowup':
+            camera.object3D.position.addScaledVector(forward, speed);
+            break;
+
+        case 's':
+        case 'arrowdown':
+            camera.object3D.position.addScaledVector(forward, -speed);
+            break;
+
+        case 'a':
+        case 'arrowleft':
+            camera.object3D.position.addScaledVector(right, -speed);
+            break;
+
+        case 'd':
+        case 'arrowright':
+            camera.object3D.position.addScaledVector(right, speed);
+            break;
+
+        case '+':
+        case '=':
+            camera.object3D.position.y = Math.min(
+                2.3,
+                camera.object3D.position.y + 0.1
+            );
+            break;
+
+        case '-':
+            camera.object3D.position.y = Math.max(
+                0.5,
+                camera.object3D.position.y - 0.1
+            );
+            break;
+
+        case 'l':
+            toggleLights();
+            break;
+
+        case 'r':
+            resetView();
+            break;
+    }
+
+});
+
+// MOUSE LOOK
+
+let mouseDown = false;
+let lastX = 0;
+let lastY = 0;
+
+document.addEventListener('mousedown', function(e) {
+
+    if (e.target.closest('#controls')) return;
+
+    mouseDown = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+
+});
+
+document.addEventListener('mouseup', function() {
+    mouseDown = false;
+});
+
+document.addEventListener('mousemove', function(e) {
+
+    if (!mouseDown || document.pointerLockElement) return;
+
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+
+    const rotation = camera.getAttribute('rotation');
+
+    camera.setAttribute('rotation', {
+        x: Math.max(-80, Math.min(80, rotation.x - dy * 0.2)),
+        y: rotation.y - dx * 0.2,
+        z: 0
+    });
+
+    lastX = e.clientX;
+    lastY = e.clientY;
+
+});
+
+// RESET VIEW
+
+function resetView() {
+
+    camera.setAttribute('position', '0 1.6 0');
+
+    camera.setAttribute('rotation', '0 0 0');
+
+}
+
+// FULLSCREEN
+
+function toggleFullscreen() {
+
+    if (!document.fullscreenElement) {
+
+        document.documentElement.requestFullscreen();
+
+    } else {
+
+        document.exitFullscreen();
+
+    }
+
+}
+
+// VR ENTRY
+
+function enterVR() {
+
+    document.querySelector('a-scene').enterVR();
+
+}
+
+</script>
+
 </body>
 </html>
